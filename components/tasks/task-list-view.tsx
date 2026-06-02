@@ -6,6 +6,7 @@ import { Task } from "@/types";
 import { TaskStatusBadge } from "./task-status-badge";
 import { TaskPriorityFlagToggle } from "./task-priority-flag-toggle";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { SEED_USERS } from "@/lib/seed";
 import { format } from "date-fns";
@@ -19,9 +20,12 @@ interface Props {
   projectId: string;
 }
 
+type SortField = "title" | "status" | "priority" | "dueDate";
+
 export function TaskListView({ tasks, projectId }: Props) {
   const { updateTask } = useTasksStore();
   const [selected, setSelected] = useState<string[]>([]);
+  const [sortField, setSortField] = useState<SortField>("title");
 
   const toggleSelect = (id: string) => {
     if (selected.includes(id)) {
@@ -50,7 +54,25 @@ export function TaskListView({ tasks, projectId }: Props) {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-muted-foreground">{tasks.length} tasks</p>
+        <div className="flex items-center gap-3">
+          <p className="text-sm text-muted-foreground">{tasks.length} tasks</p>
+          <Select value={sortField} onValueChange={(v) => {
+            const previous = sortField;
+            setSortField(v as SortField);
+            // PENDO: sort changed
+            track("sort_changed", { source: "task_list", sort_field: v, sort_direction: "asc" });
+          }}>
+            <SelectTrigger className="h-8 w-32 text-xs">
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="title">Title</SelectItem>
+              <SelectItem value="status">Status</SelectItem>
+              <SelectItem value="priority">Priority</SelectItem>
+              <SelectItem value="dueDate">Due date</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         <NewTaskButton projectId={projectId} />
       </div>
 

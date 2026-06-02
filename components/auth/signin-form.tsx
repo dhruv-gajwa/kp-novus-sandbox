@@ -31,11 +31,19 @@ export function SigninForm() {
   const onSubmit = async (data: FormData) => {
     // PENDO: signin attempted
     track("signin_attempted", { email: data.email });
-    await new Promise((r) => setTimeout(r, 400));
-    // PENDO: signin succeeded
-    track("signin_succeeded", { email: data.email });
-    signIn(data.email);
-    router.push("/dashboard");
+    try {
+      await new Promise((r) => setTimeout(r, 400));
+      // PENDO: signin succeeded
+      track("signin_succeeded", { email: data.email });
+      signIn(data.email);
+      router.push("/dashboard");
+    } catch (err) {
+      // PENDO: signin failed
+      track("signin_failed", {
+        email: data.email,
+        error_reason: err instanceof Error ? err.message : "unknown",
+      });
+    }
   };
 
   return (

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { ExportButton } from "@/components/shared/export-button";
 import { useTasksStore } from "@/store/tasks-store";
 import { GOALS } from "@/lib/goals";
 import { track } from "@/lib/pendo";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Legend, Cell,
@@ -33,6 +34,7 @@ const velocityData = generateVelocityData();
 
 export default function ReportsPage() {
   const { tasks, load } = useTasksStore();
+  const [timeRange, setTimeRange] = useState("all_time");
 
   useEffect(() => {
     document.title = "TaskPilot — Reports";
@@ -53,7 +55,24 @@ export default function ReportsPage() {
           <h1 className="text-2xl font-bold">Reports</h1>
           <p className="text-muted-foreground text-sm mt-0.5">Team performance and project health</p>
         </div>
-        <ExportButton label="Export report" eventName="report_exported" />
+        <div className="flex items-center gap-2">
+          <Select value={timeRange} onValueChange={(v) => {
+            setTimeRange(v);
+            // PENDO: report filter changed
+            track("report_filter_changed", { report: "overview", filter_type: "time_range", filter_value: v });
+          }}>
+            <SelectTrigger className="h-8 w-36 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all_time">All time</SelectItem>
+              <SelectItem value="last_7d">Last 7 days</SelectItem>
+              <SelectItem value="last_30d">Last 30 days</SelectItem>
+              <SelectItem value="last_90d">Last 90 days</SelectItem>
+            </SelectContent>
+          </Select>
+          <ExportButton label="Export report" eventName="report_exported" />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
